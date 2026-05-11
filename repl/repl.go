@@ -10,20 +10,20 @@ import(
 
 const PROMPT = ">> "
 
-func Start(in io.Reader, out io.Writer) {
-	scanner := bufio.NewScanner(in)
+func Start(in io.Reader, out io.Writer) { // takes io
+	scanner := bufio.NewScanner(in) // scanning input
 
-	for {
-		fmt.Printf(PROMPT)
-		scanned := scanner.Scan()
-		if !scanned {
+	for { // while true loop basically?
+		fmt.Printf(PROMPT) // print the  >> to look cool
+		scanned := scanner.Scan() // scans entire input by user
+		if !scanned { // cancels if scan failed probably
 			return
 		}
 
-		line := scanner.Text()
-		l := lexer.New(line)
-		for tok := l.NextToken(); tok.Type != token.EOF; tok = l.NextToken() {
-			fmt.Printf("%+v\n", tok)
+		line := scanner.Text() // extracts text into line
+		l := lexer.New(line) // creates a lexer with the input
+		for tok := l.NextToken(); tok.Type != token.EOF; tok = l.NextToken() { // tok is first token, loops until token type isnt eof, token loops by nexttoken
+			fmt.Printf("%+v\n", tok) // simply prints the token that got processed by nexttoken. idk what the + is for yet
 		}
 	}
 }

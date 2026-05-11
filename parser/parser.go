@@ -1,0 +1,97 @@
+package parser
+
+import (
+	"monkey/ast"
+	"monkey/lexer"
+	"monkey/token"
+)
+
+/*
+
+Parser
+- parses the ast
+takes in a lexer
+tracks the entire current token and next token (e.g 5; means the expression equates to 5 because semicolon indicates
+end of statement)
+
+*/
+
+type Parser struct {
+	l *lexer.Lexer
+
+	curToken  token.Token
+	peekToken token.Token
+}
+
+func New(l *lexer.Lexer) *Parser { // Create new parser w/ a Lexer
+	p := &Parser{l: l} // set lexer passed in as lexer in parser
+
+	p.nextToken() // calling twice so that curToken and peekToken are both set
+	p.nextToken()
+
+	return p
+}
+
+func (p *Parser) nextToken() {
+	p.curToken = p.peekToken
+	p.peekToken = p.l.NextToken() // just grabs the token from the lexer
+}
+
+func (p *Parser) ParseProgram() *ast.Program {
+	program := &ast.Program{}              // creates program struct thing
+	program.Statements = []ast.Statement{} //
+
+	for p.curToken.Type != token.EOF { // nexttokens while the token isnt eof
+		stmt := p.parseStatement() // runs a parsestatement to get the statement parsed
+		if stmt != nil {
+			program.Statements = append(program.Statements, stmt) // adds parsed statements to statement
+		}
+		p.nextToken()
+	}
+	return program
+}
+
+func (p *Parser) parseStatement() ast.Statement { // switch branch for different types of statements
+	switch p.curToken.Type {
+	case token.LET:
+		return p.parseLetStatement()
+	default:
+		return nil
+	}
+}
+
+func (p *Parser) parseLetStatement() *ast.LetStatement {
+	stmt := &ast.LetStatement{Token: p.curToken}
+	if !p.expectPeek(token.IDENT) {
+		return nil
+	}
+
+	stmt.Name = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+
+	if !p.expectPeek(token.ASSIGN) {
+		return nil
+	}
+
+	for !p.curTokenIs(token.SEMICOLON) {
+		p.nextToken()
+	}
+	return stmt
+}
+
+func (p *Parser) expectPeek(t token.TokenType) bool {
+	if p.peekTokenIs(t) {
+		p.nextToken()
+		return true
+	} else {
+		return false
+	}
+}
+
+func (p *Parser) peekTokenIs(t token.TokenType) bool {
+	return t == p.peekToken.Type
+}
+
+func (p *Parser) curTokenIs(t token.TokenType) bool {
+	return t == p.curToken.Type
+}
+
