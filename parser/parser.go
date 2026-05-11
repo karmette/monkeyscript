@@ -53,7 +53,7 @@ func (p *Parser) ParseProgram() *ast.Program {
 
 func (p *Parser) parseStatement() ast.Statement { // switch branch for different types of statements
 	switch p.curToken.Type {
-	case token.LET:
+	case token.LET: // confirm its a let as first token
 		return p.parseLetStatement()
 	default:
 		return nil
@@ -62,23 +62,23 @@ func (p *Parser) parseStatement() ast.Statement { // switch branch for different
 
 func (p *Parser) parseLetStatement() *ast.LetStatement {
 	stmt := &ast.LetStatement{Token: p.curToken}
-	if !p.expectPeek(token.IDENT) {
+	if !p.expectPeek(token.IDENT) { // expect peek confirms next token is ident, then moves on
 		return nil
 	}
 
-	stmt.Name = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+	stmt.Name = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal} // curtoken = identifier now
 
-	if !p.expectPeek(token.ASSIGN) {
+	if !p.expectPeek(token.ASSIGN) { // peek confirms after identifier is =
 		return nil
 	}
 
-	for !p.curTokenIs(token.SEMICOLON) {
+	for !p.curTokenIs(token.SEMICOLON) { // skips expression till semicolon
 		p.nextToken()
 	}
 	return stmt
 }
 
-func (p *Parser) expectPeek(t token.TokenType) bool {
+func (p *Parser) expectPeek(t token.TokenType) bool { // expects a peek and moves on
 	if p.peekTokenIs(t) {
 		p.nextToken()
 		return true
